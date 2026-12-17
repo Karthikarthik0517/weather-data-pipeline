@@ -4,23 +4,13 @@ An end-to-end data-engineering project: **extract** weather from the OpenWeather
 **validate** it, **load** it into a normalized SQLite database, then run scheduled collection, historical
 analysis, alerts, reports and health monitoring.
 
-Implements **Option 2 – Standard Version** (at least 10 cities, scheduled collection) plus the alerting and basic
+Implements **Option 2 – Standard Version** (10 cities, scheduled collection) plus the alerting and basic
 monitoring of Option 3. Only runtime dependency: `requests`.
-
-## What we built
-- Live weather collection from OpenWeatherMap for 98 Indian cities (state and union territory capitals plus major cities), with retries and rate limiting.
-- Validation that rejects impossible values and skips duplicate readings.
-- A SQLite database with 7 linked tables.
-- Real daily history for 1990-2022 (about 71,000 records, 7 cities; Rourkela covers 2021-2022 only).
-- Scheduled collection, weather alerts, daily reports, health checks and logging.
-- A Streamlit dashboard and 57 automated tests.
-
-One collection of all 98 cities takes about 2 minutes on the free API plan. Edit `config/cities.json` to change the list.
 
 ## Goals
 | Requirement | Where |
 |---|---|
-| SQLite, 3+ normalized tables | `database/schema.sql` (7 tables, 3NF) |
+| SQLite, 3+ normalized tables | `database/schema.sql` (6 tables, 3NF) |
 | OpenWeatherMap API client, retries, rate limiting | `src/api_client.py` |
 | ETL with error handling + logging | `src/etl_pipeline.py`, `src/config.py` (logging) |
 | Validation / quality checks | `src/validators.py` |
@@ -65,7 +55,7 @@ All commands: `python -m src.main <command> [options]`
 
 Quick demo without an API key:
 ```bash
-python -m src.main backfill --days 30 --anomaly-rate 0.005   # synthetic hourly readings, 98 cities, 30 days
+python -m src.main backfill --anomaly-rate 0.005   # ~87k hourly readings, 10 cities, 1 year
 python -m src.main run --mock
 python -m src.main status
 python -m src.main analyze
@@ -92,7 +82,7 @@ Issues found in the supplied files, and how they are handled (details in `config
 Five tabs (the new **Historical 1990-2022** tab uses the real station data): **Overview** (health, current weather, alerts), **Trends** (pick cities and a date range:
 temperature, humidity, rainfall), **Analysis** (the five questions, charted) and **Pipeline health**
 (checks, run history, data-quality issues). The sidebar has *Run pipeline now* (mock or live), *Refresh*
-and *Generate report*. If the database is empty, load demo data first with `python -m src.main backfill --days 30`.
+and *Generate report*. If the database is empty, load demo data first with `python -m src.main backfill`.
 To keep it private to your machine add `--server.address localhost`.
 
 ## Sample output (real run; also in `docs/screenshots/`)
@@ -119,7 +109,7 @@ DATABASE STATISTICS:
   Last error: None
 ```
 > The screenshots are text captures of the real CLI output (`docs/screenshots/*.txt`), taken from the demo
-> dataset when the project tracked 10 cities. Values in the demo database are synthetic. Replace with PNG screenshots of your own live-API
+> dataset. Values in the demo database are synthetic. Replace with PNG screenshots of your own live-API
 > run before submission if your rubric requires images.
 
 ## Project structure
@@ -151,5 +141,6 @@ Saved run: `docs/screenshots/04_tests.txt`.
 [Troubleshooting](docs/troubleshooting.md) · [Deployment](docs/deployment.md)
 
 ## Notes
+- `dataset/house_prices.csv` came with the assignment but is unrelated to weather, so the pipeline does not use it.
 - Alert thresholds default to 35 °C / 85 % humidity (not the 30 °C / 75 % of the assignment's sample output,
   which would alert constantly in India). Edit `config/thresholds.json` to change.
