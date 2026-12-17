@@ -1,0 +1,10 @@
+.env
+__pycache__/
+*.pyc
+.pytest_cache/
+database/*.db
+database/backups/
+logs/*.log*
+.venv/
+logs/health.json
+reports/daily_report_*.md
